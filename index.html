@@ -161,6 +161,13 @@ document.querySelectorAll('.choose-plan').forEach(button => {
     notice.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 });
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </script>
-</body></html>
+const VYRO_SUPABASE_URL = 'https://hzrtfwykvjrazixkbrfm.supabase.co';
+const VYRO_SUPABASE_KEY = 'OVDE_UNESI_SVOJ_PUBLISHABLE_KEY';
+
+const vyroSupabase = window.supabase.createClient(
+  VYRO_SUPABASE_URL,
+  VYRO_SUPABASE_KEY
+);
+    </body></html>
