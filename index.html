@@ -57,13 +57,13 @@
   <div class="plans">
     <article class="plan">
       <div class="plan-tag" data-en="Daily" data-sr="Dnevno">Daily</div>
-      <div class="plan-price">€5.99</div>
+      <div class="plan-price">€10</div>
       <div class="plan-period" data-en="per day" data-sr="dnevno">per day</div>
       <p class="plan-note" data-en="Flexible access to VYRO stories." data-sr="Fleksibilan pristup VYRO pričama.">Flexible access to VYRO stories.</p>
     <<button class="btn primary choose-plan" type="button" data-plan="daily" data-en="CHOOSE PLAN" data-sr="IZABERI PAKET">CHOOSE PLAN</button>/article>
     <article class="plan">
       <div class="plan-tag" data-en="Weekly" data-sr="Nedeljno">Weekly</div>
-      <div class="plan-price">€15</div>
+      <div class="plan-price">€30</div>
       <div class="plan-period" data-en="per week" data-sr="nedeljno">per week</div>
       
     <p class="plan-note" data-en="Enjoy a full week of stories." data-sr="Uživaj u pričama tokom cele nedelje.">Enjoy a full week of stories.</p>
@@ -138,8 +138,8 @@ document.getElementById('playEpisodeBtn').addEventListener('click',()=>{
 document.getElementById('signupForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('modalText').textContent=language==='en'?'Thanks! This is a visual prototype only, so your email was not saved. We will connect a real signup service in the next version.':'Hvala! Ovo je samo vizuelni prototip, pa imejl nije sačuvan. Pravu prijavu ćemo povezati u sledećoj verziji.';document.getElementById('signupForm').style.display='none'});
 
 const planDetails = {
-  daily: { en: 'Daily — €5.99', sr: 'Dnevni — €5,99' },
-  weekly: { en: 'Weekly — €15', sr: 'Nedeljni — €15' },
+  daily: { en: 'Daily — €10', sr: 'Dnevni — €10' },
+  weekly: { en: 'Weekly — €30', sr: 'Nedeljni — €30' },
   monthly: { en: 'Monthly — €350', sr: 'Mesečni — €350' },
   annual: { en: 'Annual — €750', sr: 'Godišnji — €750' }
 };
