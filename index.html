@@ -41,13 +41,14 @@
 </section>
 <section class="section" id="series">
   <div class="sectionhead"><div><div class="eyebrow" data-en="The first chapter" data-sr="Prvo poglavlje">The first chapter</div><h2 data-en="Every love has a secret." data-sr="Svaka ljubav ima tajnu.">Every love has a secret.</h2></div><span class="sub" data-en="4 episodes to discover for free" data-sr="Prvih 4 epizoda besplatno">4 episodes to discover for free</span></div>
-  <div class="cards">
+  <div class="cards" id="originalCards">
     <article class="episode"><div class="poster"><div><div class="epnum">EPISODE 01 · FREE</div><div class="ep-title">The First Lie</div></div></div><div class="epbody"><div class="lock" data-en="Available to everyone" data-sr="Dostupno svima">Available to everyone</div><p data-en="A chance meeting changes everything." data-sr="Slučajan susret menja sve.">A chance meeting changes everything.</p><button class="watch" data-episode="1" data-en="VIEW EPISODE ↗" data-sr="OTVORI EPIZODU ↗">VIEW EPISODE ↗</button></div></article>
     <article class="episode"><div class="poster p2"><div><div class="epnum">EPISODE 02 · FREE</div><div class="ep-title">Close Enough</div></div></div><div class="epbody"><div class="lock" data-en="Available to everyone" data-sr="Dostupno svima">Available to everyone</div><p data-en="Some feelings are impossible to hide." data-sr="Neka osećanja ne mogu da se sakriju.">Some feelings are impossible to hide.</p><button class="watch" data-episode="2" data-en="VIEW EPISODE ↗" data-sr="OTVORI EPIZODU ↗">VIEW EPISODE ↗</button></div></article>
     <article class="episode"><div class="poster p3"><div><div class="epnum">EPISODE 03 · FREE</div><div class="ep-title">The Warning</div></div></div><div class="epbody"><div class="lock" data-en="Available to everyone" data-sr="Dostupno svima">Available to everyone</div><p data-en="A message arrives at the worst possible time." data-sr="Poruka stiže u najgorem mogućem trenutku.">A message arrives at the worst possible time.</p><button class="watch" data-episode="3" data-en="VIEW EPISODE ↗" data-sr="OTVORI EPIZODU ↗">VIEW EPISODE ↗</button></div></article>
     <article class="episode"><div class="poster p4"><div><div class="epnum">EPISODE 04 · FREE</div><div class="ep-title">No Turning Back</div></div></div><div class="epbody"><div class="lock" data-en="Available to everyone" data-sr="Dostupno svima">Available to everyone</div><p data-en="One decision brings them closer to the edge." data-sr="Jedna odluka približava ih ivici.">One decision brings them closer to the edge.</p><button class="watch" data-episode="4" data-en="VIEW EPISODE ↗" data-sr="OTVORI EPIZODU ↗">VIEW EPISODE ↗</button></div></article>
   </div>
 </section>
+<div id="extraSeries" hidden></div>
 <section class="section" id="plans">
   <div class="sectionhead">
     <div>
@@ -125,16 +126,17 @@
     </div>
     <div class="account-panel" id="authAccount" hidden>
       <p id="accountEmail"></p>
+      <p><a class="btn secondary" id="adminLink" href="./admin.html" hidden data-en="Studio Admin ↗" data-sr="Administratorski panel ↗">Studio Admin ↗</a></p>
       <button class="btn secondary" id="signOutBtn" type="button" data-en="Sign out" data-sr="Odjava">Sign out</button>
     </div>
     <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
-    <p class="tiny" data-en="Account access is free. Payments and video streaming are not active yet." data-sr="Otvaranje naloga je besplatno. Naplata i gledanje videa još nisu aktivni.">Account access is free. Payments and video streaming are not active yet.</p>
+    <p class="tiny" data-en="Account access is free. Payments are not active yet." data-sr="Otvaranje naloga je besplatno. Naplata još nije aktivna.">Account access is free. Payments are not active yet.</p>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let language='en';const langBtn=document.getElementById('langBtn');
-function setLanguage(lang){language=lang;document.documentElement.lang=lang;document.querySelectorAll('[data-en]').forEach(el=>{el.textContent=el.dataset[lang]||el.dataset.en});document.getElementById('email').placeholder=lang==='sr'?'Tvoja imejl adresa':'Your email address';langBtn.textContent=lang==='en'?'EN / SR':'SR / EN';renderAuth()}
+function setLanguage(lang){language=lang;document.documentElement.lang=lang;document.querySelectorAll('[data-en]').forEach(el=>{el.textContent=el.dataset[lang]||el.dataset.en});document.getElementById('email').placeholder=lang==='sr'?'Tvoja imejl adresa':'Your email address';langBtn.textContent=lang==='en'?'EN / SR':'SR / EN';renderAuth();renderCatalog()}
 langBtn.addEventListener('click',()=>setLanguage(language==='en'?'sr':'en'));
 const modal=document.getElementById('modal');let previousFocus=null;function openModal(mode='login'){previousFocus=document.activeElement;setAuthMode(mode);modal.classList.add('show');document.getElementById(currentSession?'signOutBtn':'email').focus()}function closeModal(){if(!modal.classList.contains('show'))return;modal.classList.remove('show');document.getElementById('password').value='';if(previousFocus)previousFocus.focus()}
 document.getElementById('joinBtn').addEventListener('click',()=>openModal('register'));document.getElementById('accountBtn').addEventListener('click',()=>openModal('login'));document.getElementById('startBtn').addEventListener('click',()=>document.getElementById('series').scrollIntoView({behavior:'smooth'}));document.getElementById('closeModal').addEventListener('click',closeModal);modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
@@ -150,22 +152,21 @@ const episodeVideos={1:'./episode_6b16cbf102421d3a4a693bba_1797840018138_1.mp4',
 const episodeVideo=document.getElementById('episodeVideo');
 const playEpisodeBtn=document.getElementById('playEpisodeBtn');
 const episodeStatus=document.getElementById('episodeStatus');
-let activeEpisode=null;
+let activeEpisode=null,activeEpisodeSource=null;
 function resetEpisodeVideo(){episodeVideo.pause();episodeVideo.removeAttribute('src');episodeVideo.load();episodeVideo.hidden=true;}
-function closeEpisode(){resetEpisodeVideo();activeEpisode=null;episodeModal.classList.remove('show');}
-function openEpisode(n){
+function closeEpisode(){resetEpisodeVideo();activeEpisode=null;activeEpisodeSource=null;episodeModal.classList.remove('show');}
+function openEpisode(n,info=episodeInfo[n][language],source=episodeVideos[n],seriesTitle=null){
   resetEpisodeVideo();
-  activeEpisode=n;
-  const info=episodeInfo[n][language];
-  document.getElementById('episodeEyebrow').textContent=(language==='en'?'VYRO ORIGINAL · EPISODE ':'VYRO ORIGINAL · EPIZODA ')+String(n).padStart(2,'0');
+  activeEpisode=n;activeEpisodeSource=source;
+  document.getElementById('episodeEyebrow').textContent=(seriesTitle?seriesTitle.toUpperCase()+' · ':'VYRO ORIGINAL · ')+(language==='en'?'EPISODE ':'EPIZODA ')+String(n).padStart(2,'0');
   document.getElementById('episodeModalTitle').textContent=info.title;
   document.getElementById('episodeModalDesc').textContent=info.desc;
-  document.getElementById('episodeRuntime').textContent=language==='en'?'1–2 MIN':'1–2 MIN';
+  document.getElementById('episodeRuntime').textContent=language==='en'?'SHORT EPISODE':'KRATKA EPIZODA';
   document.getElementById('episodeAccess').textContent=language==='en'?'FREE PREVIEW':'BESPLATAN PREGLED';
   document.getElementById('playEpisodeBtn').textContent=language==='en'?'▶ Play episode':'▶ Pusti epizodu';
   document.getElementById('episodeStatus').textContent=language==='en'?'The episode video is not available yet. This page is ready for the video to be connected.':'Video epizode još nije dostupan. Stranica je spremna da se video poveže kada ga budemo imali.';
-  playEpisodeBtn.disabled=!episodeVideos[n];
-  if(episodeVideos[n]) episodeStatus.textContent=language==='en'?'Ready to watch.':'Spremno za gledanje.';
+  playEpisodeBtn.disabled=!source;
+  if(source) episodeStatus.textContent=language==='en'?'Ready to watch.':'Spremno za gledanje.';
   episodeModal.classList.add('show');
 }
 document.querySelectorAll('[data-episode]').forEach(btn=>btn.addEventListener('click',()=>openEpisode(btn.dataset.episode)));
@@ -173,7 +174,7 @@ document.getElementById('closeEpisodeModal').addEventListener('click',closeEpiso
 episodeModal.addEventListener('click',e=>{if(e.target===episodeModal)closeEpisode()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&episodeModal.classList.contains('show'))closeEpisode()});
 playEpisodeBtn.addEventListener('click',async()=>{
-  const source=episodeVideos[activeEpisode];
+  const source=activeEpisodeSource;
   if(!source)return;
   if(!episodeVideo.getAttribute('src'))episodeVideo.src=source;
   episodeVideo.hidden=false;
@@ -243,7 +244,7 @@ authUI.registerTab.addEventListener('click',()=>setAuthMode('register'));
 try{
  if(window.supabase?.createClient){
    vyroSupabase=window.supabase.createClient(VYRO_SUPABASE_URL,VYRO_SUPABASE_KEY);
-   vyroSupabase.auth.onAuthStateChange((event,session)=>{currentSession=session;if(event==='SIGNED_IN'){authUI.password.value='';}renderAuth()});
+   vyroSupabase.auth.onAuthStateChange((event,session)=>{currentSession=session;if(event==='SIGNED_IN'){authUI.password.value='';}renderAuth();document.getElementById('adminLink').hidden=true;setTimeout(checkAdminLink,0)});
  }else{authMessage='offline';authError=true;}
 }catch{authMessage='offline';authError=true;}
 renderAuth();
@@ -264,6 +265,57 @@ authUI.signOutBtn.addEventListener('click',async()=>{
  try{const {error}=await vyroSupabase.auth.signOut({scope:'local'});if(error){showAuthMessage(authErrorKey(error),true);return;}currentSession=null;authMode='login';authUI.email.value='';showAuthMessage('logout');}
  catch{showAuthMessage('offline',true);}finally{authBusy=false;renderAuth();}
 });
+
+let catalogSeries=null,catalogEpisodes=null;
+function localized(row,key){return language==='sr'?(row[key+'_sr']||row[key+'_en']):row[key+'_en']}
+function episodeSource(ep){
+ if(ep.video_path&&vyroSupabase)return vyroSupabase.storage.from('vyro-free-episodes').getPublicUrl(ep.video_path).data.publicUrl;
+ return ep.series_slug==='forbidden-love'?episodeVideos[ep.episode_number]:null;
+}
+function node(tag,className,content){const el=document.createElement(tag);if(className)el.className=className;if(content!==undefined)el.textContent=content;return el}
+function makeCard(series,ep){
+ const card=node('article','episode'),poster=node('div','poster p'+ep.episode_number),posterText=node('div');
+ posterText.append(node('div','epnum',(language==='en'?'EPISODE ':'EPIZODA ')+String(ep.episode_number).padStart(2,'0')+' · '+(language==='en'?'FREE':'BESPLATNO')),node('div','ep-title',localized(ep,'title')));
+ poster.append(posterText);
+ const body=node('div','epbody'),source=episodeSource(ep);
+ const availability=source?(language==='en'?'Available to everyone':'Dostupno svima'):(language==='en'?'Coming soon':'Uskoro');
+ const button=node('button','watch',language==='en'?'VIEW EPISODE ↗':'OTVORI EPIZODU ↗');button.type='button';
+ button.addEventListener('click',()=>openEpisode(ep.episode_number,{title:localized(ep,'title'),desc:localized(ep,'description')},source,localized(series,'title')));
+ body.append(node('div','lock',availability),node('p','',localized(ep,'description')),button);card.append(poster,body);return card;
+}
+function renderCatalog(){
+ if(!catalogSeries||!catalogEpisodes)return;
+ const original=catalogSeries.find(x=>x.slug==='forbidden-love');
+ if(original){
+   const rows=catalogEpisodes.filter(e=>e.series_slug===original.slug);
+   if(rows.length)document.getElementById('originalCards').replaceChildren(...rows.map(e=>makeCard(original,e)));
+ }
+ const extra=document.getElementById('extraSeries');extra.replaceChildren();
+ for(const series of catalogSeries.filter(x=>x.slug!=='forbidden-love')){
+   const section=node('section','section'),head=node('div','sectionhead'),left=node('div'),cards=node('div','cards');
+   left.append(node('div','eyebrow',language==='en'?'VYRO SERIES':'VYRO SERIJA'),node('h2','',localized(series,'title')),node('p','sub',localized(series,'description')));
+   head.append(left);section.append(head);
+   const rows=catalogEpisodes.filter(e=>e.series_slug===series.slug);
+   if(rows.length){cards.append(...rows.map(e=>makeCard(series,e)));section.append(cards)}else section.append(node('p','sub',language==='en'?'Episodes coming soon.':'Epizode stižu uskoro.'));
+   extra.append(section);
+ }
+ extra.hidden=!extra.childElementCount;
+}
+async function loadPublicCatalog(){
+ if(!vyroSupabase)return;
+ try{
+   const [series,episodes]=await Promise.all([vyroSupabase.from('vyro_series').select('slug,title_en,title_sr,description_en,description_sr').order('created_at'),vyroSupabase.from('vyro_episodes').select('series_slug,episode_number,title_en,title_sr,description_en,description_sr,video_path').order('episode_number')]);
+   if(series.error||episodes.error)return;
+   catalogSeries=series.data;catalogEpisodes=episodes.data;renderCatalog();
+ }catch{/* Keep the existing free episode available if catalogue is not configured. */}
+}
+async function checkAdminLink(){
+ const link=document.getElementById('adminLink'),id=currentSession?.user?.id;
+ link.hidden=true;
+ if(!id||!vyroSupabase)return;
+ try{const {data,error}=await vyroSupabase.from('vyro_admins').select('user_id').eq('user_id',id).maybeSingle();if(!error&&data&&currentSession?.user?.id===id)link.hidden=false}catch{}
+}
+loadPublicCatalog();
 </script>
 </body>
 </html>
