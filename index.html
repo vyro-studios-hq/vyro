@@ -65,7 +65,7 @@
       <div class="plan-period" data-en="per week" data-sr="nedeljno">per week</div>
       
     <p class="plan-note" data-en="Enjoy a full week of stories." data-sr="Uživaj u pričama tokom cele nedelje.">Enjoy a full week of stories.</p>
-    <button class="btn primary choose-plan" type="button" data-plan="weekly" data-en="CHOOSE PLAN" data-sr="IZABERI PAKET">CHOOSE PLAN</button>
+    <button class="btn primary choose-plan" type="button" data-plan="weekly" data-en="TEST CHECKOUT" data-sr="TEST PLAĆANJE">TEST CHECKOUT</button>
     </article>
 <article class="plan featured">
       <div class="plan-tag" data-en="Monthly" data-sr="Mesečno">Monthly</div>
@@ -197,6 +197,11 @@ document.querySelectorAll('.choose-plan').forEach(button => {
     if (!plan || !notice) return;
 
     sessionStorage.setItem('vyroSelectedPlan', button.dataset.plan);
+    if(button.dataset.plan==='weekly'){
+      if(!currentSession){openModal('login');return;}
+      if(window.confirm(language==='en'?'Test checkout only. No real payment or membership activation. Continue?':'Samo testno plaćanje. Nema stvarne naplate niti aktivacije članarine. Nastaviti?')) window.location.assign('https://app.agentaos.ai/pay/SCJDxxQ_FcKOKDnf3_cx6g');
+      return;
+    }
 
     notice.textContent = language === 'en'
       ? `You selected ${plan.en}. Secure payment will be available soon.`
