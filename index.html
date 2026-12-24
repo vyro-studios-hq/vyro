@@ -72,14 +72,14 @@
       <div class="plan-price">€350</div>
       <div class="plan-period" data-en="per month" data-sr="mesečno">per month</div>
       <p class="plan-note" data-en="Stay close to every new episode." data-sr="Budi uz svaku novu epizodu.">Stay close to every new episode.</p>
-   <button class="btn primary choose-plan" type="button" data-plan="monthly" data-en="CHOOSE PLAN" data-sr="IZABERI PAKET">CHOOSE PLAN</button>
+   <button class="btn primary choose-plan" type="button" data-plan="monthly" data-en="TEST CHECKOUT" data-sr="TEST PLAĆANJE">TEST CHECKOUT</button>
     </article>
 <article class="plan">
       <div class="plan-tag" data-en="Annual" data-sr="Godišnje">Annual</div>
       <div class="plan-price">€750</div>
       <div class="plan-period" data-en="per year" data-sr="godišnje">per year</div>
       <p class="plan-note" data-en="A full year inside the world of VYRO." data-sr="Cela godina u svetu VYRO-a.">A full year inside the world of VYRO.</p>
-    <button class="btn primary choose-plan" type="button" data-plan="annual" data-en="CHOOSE PLAN" data-sr="IZABERI PAKET">CHOOSE PLAN</button>
+    <button class="btn primary choose-plan" type="button" data-plan="annual" data-en="TEST CHECKOUT" data-sr="TEST PLAĆANJE">TEST CHECKOUT</button>
     </article>
     
     
@@ -187,29 +187,19 @@ episodeVideo.addEventListener('error',()=>{if(activeEpisode!==null&&episodeVideo
 
 
 
-const planDetails = { weekly: { en: 'Weekly — €30', sr: 'Nedeljni — €30' }, monthly: { en: 'Monthly — €350', sr: 'Mesečni — €350' }, annual: { en: 'Annual — €750', sr: 'Godišnji — €750' } };
-
+const testCheckoutLinks = Object.freeze({
+ weekly:'https://app.agentaos.ai/pay/SCJDxxQ_FcKOKDnf3_cx6g',
+ monthly:'https://app.agentaos.ai/pay/X60kdgxyeWgB5hl5tTNBXQ',
+ annual:'https://app.agentaos.ai/pay/K1un82odNM_oKl31GAgDBg'
+});
 document.querySelectorAll('.choose-plan').forEach(button => {
-  button.addEventListener('click', () => {
-    const plan = planDetails[button.dataset.plan];
-    const notice = document.getElementById('notice');
-
-    if (!plan || !notice) return;
-
-    sessionStorage.setItem('vyroSelectedPlan', button.dataset.plan);
-    if(button.dataset.plan==='weekly'){
-      if(!currentSession){openModal('login');return;}
-      if(window.confirm(language==='en'?'Test checkout only. No real payment or membership activation. Continue?':'Samo testno plaćanje. Nema stvarne naplate niti aktivacije članarine. Nastaviti?')) window.location.assign('https://app.agentaos.ai/pay/SCJDxxQ_FcKOKDnf3_cx6g');
-      return;
-    }
-
-    notice.textContent = language === 'en'
-      ? `You selected ${plan.en}. Secure payment will be available soon.`
-      : `Izabrali ste paket ${plan.sr}. Bezbedno plaćanje biće dostupno uskoro.`;
-
-    notice.classList.add('show');
-    notice.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  });
+ button.addEventListener('click', () => {
+  const url = testCheckoutLinks[button.dataset.plan];
+  if(!url) return;
+  sessionStorage.setItem('vyroSelectedPlan',button.dataset.plan);
+  if(!currentSession){openModal('login');return;}
+  if(window.confirm(language==='en'?'Test checkout only. No real payment or membership activation. Continue?':'Samo testno plaćanje. Nema stvarne naplate niti aktivacije članarine. Nastaviti?')) window.location.assign(url);
+ });
 });
 const VYRO_SUPABASE_URL = 'https://ecflvpvtcxrrdmleivek.supabase.co';
 const VYRO_SUPABASE_KEY = 'sb_publishable_McF5-zmlK8y-TGlTGGOkFA_Mv-g2w8G';
